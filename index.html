@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Multiplication with Pictures</title>
+  <style>
+    body {
+      font-family: Arial;
+      background-color: #cfe8f7;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .box {
+      background: white;
+      padding: 20px;
+      border-radius: 15px;
+      max-width: 450px;
+      margin: auto;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+    }
+
+    .grid {
+      display: grid;
+      justify-content: center;
+      margin: 10px 0;
+      gap: 5px;
+    }
+
+    img {
+      width: 50px;
+      height: 50px;
+    }
+
+    button {
+      display: block;
+      width: 100%;
+      margin: 8px 0;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #fff4b3;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    #score {
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h2>🧮 Multiplication with Pictures</h2>
+<div id="score">Score: 0</div>
+
+<div class="box" id="quiz"></div>
+<div id="result"></div>
+
+<script>
+let questions = [
+  {rows:3, cols:2, img:"🐝", answer:6, options:[6,5,4]},
+  {rows:2, cols:4, img:"🐰", answer:8, options:[6,8,7]},
+  {rows:2, cols:5, img:"⛵", answer:10, options:[10,8,6]},
+  {rows:4, cols:3, img:"🐟", answer:12, options:[12,10,9]},
+  {rows:3, cols:4, img:"🧁", answer:12, options:[7,12,10]},
+  {rows:2, cols:2, img:"⚽", answer:4, options:[3,4,5]},
+  {rows:5, cols:2, img:"🍎", answer:10, options:[10,12,8]},
+  {rows:4, cols:2, img:"🌸", answer:8, options:[6,8,10]},
+  {rows:3, cols:3, img:"🚗", answer:9, options:[6,9,12]},
+  {rows:2, cols:6, img:"🍪", answer:12, options:[10,12,8]}
+];
+
+let current = 0;
+let score = 0;
+
+// sounds
+let clickSound = new Audio("https://actions.google.com/sounds/v1/cartoon/pop.ogg");
+let correctSound = new Audio("https://actions.google.com/sounds/v1/cartoon/boing.ogg");
+let wrongSound = new Audio("https://actions.google.com/sounds/v1/cartoon/cartoon_boing.ogg");
+
+function loadQuestion() {
+  if (current >= questions.length) {
+    showResult();
+    return;
+  }
+
+  let q = questions[current];
+
+  let gridHTML = `<div class="grid" style="grid-template-columns: repeat(${q.cols}, 50px)">`;
+  
+  for (let i = 0; i < q.rows * q.cols; i++) {
+    gridHTML += `<div>${q.img}</div>`;
+  }
+
+  gridHTML += `</div>`;
+
+  let html = gridHTML + `<p><b>${q.rows} × ${q.cols} = ?</b></p>`;
+
+  q.options.forEach((opt, index) => {
+    html += `<button onclick="handleClick(${index})">${opt}</button>`;
+  });
+
+  document.getElementById("quiz").innerHTML = html;
+}
+
+function handleClick(selected) {
+  clickSound.currentTime = 0;
+  clickSound.play();
+
+  setTimeout(() => {
+    checkAnswer(selected);
+  }, 150);
+}
+
+function checkAnswer(selected) {
+  let correct = questions[current].options.indexOf(questions[current].answer);
+  let buttons = document.querySelectorAll("button");
+
+  buttons.forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === correct) btn.style.background = "#a8e6a3";
+    if (i === selected && i !== correct) btn.style.background = "#ffb3b3";
+  });
+
+  if (selected === correct) {
+    score++;
+    correctSound.currentTime = 0;
+    correctSound.play();
+  } else {
+    wrongSound.currentTime = 0;
+    wrongSound.play();
+  }
+
+  document.getElementById("score").innerText = "Score: " + score;
+
+  setTimeout(() => {
+    current++;
+    loadQuestion();
+  }, 1200);
+}
+
+function showResult() {
+  document.getElementById("quiz").innerHTML = "";
+
+  let message = score === 10
+    ? "🌟 Perfect! Amazing!"
+    : score >= 7
+    ? "👏 Great job!"
+    : "👍 Keep practicing!";
+
+  document.getElementById("result").innerHTML =
+    message + "<br>Your Score: " + score + "/10";
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
